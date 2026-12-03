@@ -24,6 +24,9 @@ Add a CSV export to the trips report.
 ### Requester runs
 - Runs `python export_csv.py` monthly and uploads the file.
 
+## Proof expected
+- Paste the test output and a sample of the exported CSV in the PR body.
+
 ## Success criteria
 - [ ] Tests pass.
 
