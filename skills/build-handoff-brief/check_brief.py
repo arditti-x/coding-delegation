@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if a build brief lacks Assumptions, Who runs it, or split Deliverables.
+"""Fail if a build brief lacks Assumptions, Who runs it, split Deliverables, or Proof expected.
 
 Usage:
   check_brief.py BRIEF.md [...]      each section must have real content
@@ -13,6 +13,7 @@ REQUIRED = [
     ("##", "Who runs it"),
     ("###", "Builder ships"),
     ("###", "Requester runs"),
+    ("##", "Proof expected"),
 ]
 # Content that does not count: blank lines, bare dashes, empty checkboxes.
 STUB = re.compile(r"^\s*(?:[-*]\s*(?:\[[ xX]?\]\s*)?)?$")

@@ -4,7 +4,8 @@ description: >-
   Use when preparing a file-based build brief for a standing builder seat or any
   coding surface selected via coding-delegation prefs. Defines required fields,
   a markdown template, and what must never be included. Required fields include
-  Assumptions, Who runs it, and Deliverables (builder ships / requester runs).
+  Assumptions, Who runs it, Deliverables (builder ships / requester runs), and
+  Proof expected.
   A brief missing those must not be sent; check it with check_brief.py first.
 ---
 
@@ -24,13 +25,15 @@ builder or the prefs-selected coding surface executes it.
 | **Assumptions** | What the requester takes as given (e.g. connectors already work, auth is out of scope). |
 | **Who runs it** | Who or what runs the result, and how (an agent run, a person, cron, CI). |
 | **Deliverables** | Split in two: **Builder ships** (code, PR, script, notes) and **Requester runs** (what the requester runs or does afterward). |
+| **Proof expected** | The screenshots, video, or test output the builder must attach to the PR. |
 | **Success criteria** | Testable checks (tests pass, PR open, CI green, etc.). |
 | **Out of scope** | Explicit non-goals so the builder does not expand the job. |
 | **Merge policy** | Who merges, when (e.g. builder merges when CI green), and PR target. |
 | **Who to notify** | Channels or agents to ping on idle, blocker, or PR ready. |
 
-**Do not send a brief that is missing Assumptions, Who runs it, or
-Deliverables with both Builder ships and Requester runs filled in.** The
+**Do not send a brief that is missing Assumptions, Who runs it,
+Deliverables with both Builder ships and Requester runs filled in, or Proof
+expected.** The
 requester fills these; the builder does not invent them. A heading with only
 an HTML comment, a bare `-`, or an empty `- [ ]` counts as missing. Without
 them the builder guesses which side owns what and over-scopes (auth flows,
@@ -68,6 +71,10 @@ scheduling, refresh jobs nobody asked for).
 
 ### Requester runs
 <!-- What you run or do after the builder is done -->
+-
+
+## Proof expected
+<!-- Screenshots, video, or test output the builder must attach to the PR -->
 -
 
 ## Success criteria

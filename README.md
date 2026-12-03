@@ -207,7 +207,7 @@ Dashboard → Marketplace → Coding Delegation → Enable
 | `setup-coding-delegation` | First install, missing prefs, or “configure coding delegation” |
 | `delegate-coding` | Launch or route coding from an orchestrator / domain bot |
 | `coding-preflight` | Checklist before any prefs-selected surface launch |
-| `build-handoff-brief` | Required brief fields + template + `check_brief.py` guard (Assumptions, Who runs it, Deliverables) |
+| `build-handoff-brief` | Required brief fields + template + `check_brief.py` guard (Assumptions, Who runs it, Deliverables, Proof expected) |
 | `agent-comms` | Message a builder or another agent about a build, question, or reply |
 | `vendor-tools` | Use documented vendor commands and skills before launch |
 
