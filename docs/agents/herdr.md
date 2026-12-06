@@ -60,6 +60,15 @@ Fleet note (not Herdr’s installer): Some Grok Bot fleets only start cloud CLIs
 - **How to answer:** Do not use `herdr agent prompt` while the agent is `blocked`. That returns `agent_blocked` and sends nothing. Read the pane with `herdr agent read`, then answer with `herdr agent send-keys` (`enter`, `up`, `esc`, or `ctrl+c`). Which key the dialog wants is the inner agent's UI, not a Herdr command.
 - **Blocks:** Yes. The agent stays `blocked` until that dialog is handled. `herdr agent wait --until blocked` waits for that state.
 
+### Babysit and status
+
+Source of truth: the **Live status protocol** in `skills/delegate-coding/SKILL.md`. Before any status reply, read live state; never infer it from worker activity, elapsed time, or the last report.
+
+- Session output: read the pane with `herdr agent read` (or `herdr pane wait-output`). An agent status such as `working` is activity, not job status.
+- Also run a PR search by repository plus head branch (including the session's own `claude/*`, `fix/*`, `cursor/*` names; draft and open PRs, CI, reviews) and read the newest branch commit (SHA, subject, time).
+- Convert UTC or `Z` times to the user's timezone and label it. If a PR exists, say so with draft vs ready and CI; if not, report the branch head and latest output. Never say "still being built" from a heartbeat.
+- Checkpoints: record the PR URL as soon as it exists, and report PR opened, CI green or red, and marked ready when each happens.
+
 ## Observed behavior
 
 Observed 2026-10-03 (live sessions, Linux):

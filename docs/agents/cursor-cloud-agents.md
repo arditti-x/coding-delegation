@@ -29,6 +29,15 @@ unknown, manual check. No local CLI or status command for this surface; confirm 
 - **How to answer:** Stay on the same agent. `POST /v1/agents/{id}/runs` with `prompt.text` continues that agent's conversation and workspace. If another run is `CREATING` or `RUNNING`, the API returns `409 agent_busy`; wait for that run to end or cancel it. Follow-ups are accepted when the agent is `IDLE`. A follow-up can also be sent from [cursor.com/agents](https://cursor.com/agents). Team follow-ups require the team setting. Commenting `@cursor` on a GitHub PR or issue, or on a Bitbucket PR, starts an agent; those pages do not say the comment answers a question inside an existing run.
 - **Blocks:** Unknown.
 
+### Babysit and status
+
+Source of truth: the **Live status protocol** in `skills/delegate-coding/SKILL.md`. Before any status reply, read live state; never infer it from worker activity, elapsed time, or the last report.
+
+- Session output: read the agent's latest run output (API or [cursor.com/agents](https://cursor.com/agents)). A `RUNNING` run is activity, not job status; the PR may already be open.
+- Also run a PR search by repository plus head branch (including the session's own `claude/*`, `fix/*`, `cursor/*` names; draft and open PRs, CI, reviews) and read the newest branch commit (SHA, subject, time).
+- Convert UTC or `Z` times to the user's timezone and label it. If a PR exists, say so with draft vs ready and CI; if not, report the branch head and latest output. Never say "still being built" from a heartbeat.
+- Checkpoints: record the PR URL as soon as it exists, and report PR opened, CI green or red, and marked ready when each happens.
+
 ## Observed behavior
 
 unknown

@@ -198,7 +198,7 @@ Dashboard → Marketplace → Coding Delegation → Enable
 5. For builder questions and replies, use **agent-comms**; message with the brief
    path and one-line ask because saving the file alone does not wake the builder.
 6. Route per prefs only — never the main checkout; TTY for cloud CLIs when required. Use the matching file under `docs/agents/`.
-7. Monitor only on idle, blocker, or PR ready. Builder merges when CI is green.
+7. Ping only on idle, blocker, or PR ready, but answer every status question from a live read, never from a worker's activity or last report: search PRs by repo and head branch (draft, open, CI, reviews), read the session or pane's latest output, and check the newest branch commit. Convert `Z` times to the user's timezone. Workers record the PR URL as soon as it exists and report PR opened, CI green or red, and marked ready as they happen. See **Live status protocol** in `delegate-coding`. Builder merges when CI is green.
 
 ## Skills
 

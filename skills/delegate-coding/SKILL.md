@@ -130,6 +130,27 @@ Tests and CI pass `--fixtures tests/fixtures` and must not run a real CLI.
 - No ack-only pings. Do not message “got it” or “working” without new status.
 - Do not burn orchestrator tokens on long builds; launch once, then monitor sparingly.
 - Monitor pings only on idle timeout, blocker, or PR ready.
+- "Sparingly" limits unprompted pings, not checks. Every status reply still needs a live read first (see **Live status protocol**). Never skip the PR and session check to save tokens.
+
+## Live status protocol
+
+Before any status reply about coding work (including "status?", "is it stuck?", "where's the PR?", or an orchestrator progress summary), read live state first. Never infer status from a worker's tool activity, elapsed time, or its last report.
+
+Read all three, then reply with what they show:
+
+1. **PR search** by repository plus head branch, including the session's own branch names (for example `claude/*`, `fix/*`, `cursor/*`). Cover draft and open PRs, CI checks, and reviews.
+2. **The cloud session or TTY pane's latest output** (Claude session, Herdr pane, Cursor Cloud Agent, or the equivalent for the surface in use).
+3. **The newest commit on the branch** (SHA, subject, time).
+
+Convert any UTC or `Z` timestamps to the user's timezone and label that zone. Do not paste raw `Z` times.
+
+If a PR already exists, say so, including draft vs ready and CI. If there is no PR, report the branch head and the latest session output. Do not say "still being built" from a worker heartbeat.
+
+### Checkpoints (workers and babysitters)
+
+As soon as a PR URL exists, record it immediately in the task note or report line, not only at the end of the job. Report state changes when they happen: PR opened (draft or ready), CI green or red, marked ready for review.
+
+This exists because an orchestrator once reported that a PR was not up and was still being built, after looking only at a background worker's activity. The cloud session had already opened the PR, CI was green, and the PR had been marked ready. A live PR search would have shown that.
 
 ## Launch sequence
 
@@ -138,7 +159,7 @@ Tests and CI pass `--fixtures tests/fixtures` and must not run a real CLI.
 3. Write the brief with **build-handoff-brief** (file on disk, not chat paste).
 4. Push a durable `fix/…` (or equivalent) branch before any cloud teleport when local work exists.
 5. Launch the surface selected from user prefs, in its cloud form when the key is a cloud surface. The model comes from the opt-in tier catalog, not from a built-in vendor rank.
-6. Monitor only for idle, blocker, or PR; notify per the brief’s merge policy.
+6. Monitor only for idle, blocker, or PR; notify per the brief’s merge policy. Before any status reply or progress summary, run the **Live status protocol** (live PR search, session or pane output, newest branch commit).
 7. Builder merges when CI is green; domain bot stays on product/MCP.
 
 The source of truth for each peer is [docs/agents/_template.md](../../docs/agents/_template.md) and the matching [docs/agents/<name>.md](../../docs/agents/); do not duplicate or invent those instructions here.
