@@ -76,6 +76,15 @@ Keep real codes, state values, authorize URLs with real challenge values, and th
 - **How to answer:** Pick an option, or type your own text through the Other row or the notes field. In a confirmation dialog, Enter confirms and Escape declines. A dialog that shows `y` and `n` reads those letters itself.
 - **Blocks:** Yes. `AskUserQuestion` stays open until you answer it, unless `askUserQuestionTimeout` is set. Permission prompts, including plan approval, never auto-resolve on idle.
 
+### Babysit and status
+
+Source of truth: the **Live status protocol** in `skills/delegate-coding/SKILL.md`. Before any status reply, read live state; never infer it from worker activity, elapsed time, or the last report.
+
+- Session output: read the Claude session's latest output (the cloud session transcript, or the Herdr pane for `claude --cloud`).
+- Also run a PR search by repository plus head branch (including the session's own `claude/*`, `fix/*`, `cursor/*` names; draft and open PRs, CI, reviews) and read the newest branch commit (SHA, subject, time).
+- Convert UTC or `Z` times to the user's timezone and label it. If a PR exists, say so with draft vs ready and CI; if not, report the branch head and latest output. Never say "still being built" from a heartbeat.
+- Checkpoints: record the PR URL as soon as it exists, and report PR opened, CI green or red, and marked ready when each happens.
+
 ## Observed behavior
 
 Observed 2026-10-09 (Linux): the login had expired without any alert, and work quietly moved to other surfaces. A pasted code of 34 characters with a space was rejected; the real `code#state` is about 100 characters with one `#`. The Headless box login flow above then succeeded and `claude auth status` showed `loggedIn: true`.
