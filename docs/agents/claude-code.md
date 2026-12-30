@@ -33,7 +33,7 @@ Also documented: `brew install --cask claude-code`, `winget install Anthropic.Cl
 - Run `claude`. On first launch it opens a browser. Account types in the quickstart: Claude Pro, Max, Team, or Enterprise; Claude Console (API credits); Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry; or a self-hosted Claude apps gateway.
 - If `ANTHROPIC_API_KEY` is set, the quickstart says Claude Code skips the browser login and asks you to approve the key.
 - Re-authenticate inside a session with `/login`. CLI form from the CLI reference: `claude auth login` (optional `--claudeai` (Claude subscription, the default), `--email`, `--sso`, `--console`; per `claude auth login --help`, checked 2026-10-09). Status: `claude auth status`. Logout: `claude auth logout` or `/logout`.
-- Cloud sessions need the same claude.ai account (`claude auth login`). They are not available when Claude Code is configured only for a third-party provider such as Bedrock. Start a new cloud session with `claude --cloud "task"`. The cloud VM clones the current directory’s GitHub remote at the current branch, so push local commits first. Pull a cloud session back with `claude --teleport`.
+- Cloud sessions need the same claude.ai account (`claude auth login`). They are not available when Claude Code is configured only for a third-party provider such as Bedrock. Run `claude --cloud "task"` only in a real Herdr TTY. Never launch it bare in a non-TTY shell. The cloud VM clones the current directory’s GitHub remote at the current branch, so push local commits first. Never use `--teleport`.
 - GitHub for cloud sessions: authorize the Claude GitHub App during web onboarding, or run `/web-setup` in the terminal to send the local `gh` CLI token to the Claude account (Teams/Enterprise may hide `/web-setup` until an Owner enables Quick web setup).
 
 ### Headless box login (verified 2026-10-09, Linux)
@@ -78,12 +78,7 @@ Keep real codes, state values, authorize URLs with real challenge values, and th
 
 ### Babysit and status
 
-Source of truth: the **Live status protocol** in `skills/delegate-coding/SKILL.md`. Before any status reply, read live state; never infer it from worker activity, elapsed time, or the last report.
-
-- Session output: read the Claude session's latest output (the cloud session transcript, or the Herdr pane for `claude --cloud`).
-- Also run a PR search by repository plus head branch (including the session's own `claude/*`, `fix/*`, `cursor/*` names; draft and open PRs, CI, reviews) and read the newest branch commit (SHA, subject, time).
-- Convert UTC or `Z` times to the user's timezone and label it. If a PR exists, say so with draft vs ready and CI; if not, report the branch head and latest output. Never say "still being built" from a heartbeat.
-- Checkpoints: record the PR URL as soon as it exists, and report PR opened, CI green or red, and marked ready when each happens.
+After submitting the brief, use one [blocking Herdr wait](herdr.md#babysit-and-status) in the background. Only read the pane after it returns. Follow [delegate-coding](../../skills/delegate-coding/SKILL.md) for PR events and status replies.
 
 ## Observed behavior
 

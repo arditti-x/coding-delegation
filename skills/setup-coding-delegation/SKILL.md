@@ -99,8 +99,8 @@ did not claim.
 Present these as peers (no implied winner). Allow multi-select:
 
 - Cursor Cloud Agents (`cursor_cloud_agents`)
-- Claude Code cloud (`claude_code_cloud`)
-- Codex cloud (`codex_cloud`)
+- Claude Code cloud (`claude_code_cloud`) via Herdr TTY
+- Codex Cloud (`codex_cloud`) via background `codex exec --cloud`
 - Cursor CLI (`cursor_cli`)
 - Antigravity / AGY cloud (`agy_cloud`) — Google AI Pro via `agy` on a TTY
 - Kiro cloud (`kiro_cloud`) — Kiro on a TTY
@@ -126,7 +126,7 @@ For each licensed surface, offer an optional free-text `preferences.when.<key>`
 Empty strings are fine.
 
 Confirm `defaults` (or keep the documented defaults unless the user changes
-them): never edit the main checkout; require a TTY for cloud CLIs; run
+them): never edit the main checkout; require a TTY for interactive cloud CLIs; run
 preflight before launch.
 
 ## Model routing questions

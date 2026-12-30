@@ -144,7 +144,7 @@ Nothing that bills extra is routed unless `routing.extra_spend` is `per_job` or 
 
 Mid-job, a limit error, another error, or a stall past your timeout (15, 30, or 60 minutes) moves to the next eligible tool at the same tier. The default is to ask first. `handoff` switches and still tells you. If none remain, it stops and asks. Claude's `--fallback-model` is not used; it does not trip on usage limits.
 
-Codex is always started with stdin from `/dev/null` (`codex exec` hangs otherwise, printing `Reading additional input from stdin...`). Rate limits use `codex app-server --listen unix://…` so that stdin stays `/dev/null`. This plugin never calls `account/rateLimitResetCredit/consume`. It never calls Cursor's dashboard for usage.
+The model router starts Codex with stdin from `/dev/null` when passing a prompt as an argument. Cloud briefs can instead use stdin with `-`. Rate limits use `codex app-server --listen unix://…` so that stdin stays `/dev/null`. This plugin never calls `account/rateLimitResetCredit/consume`. It never calls Cursor's dashboard for usage.
 
 Setup writes the same prefs file from either host:
 
@@ -197,8 +197,8 @@ Dashboard → Marketplace → Coding Delegation → Enable
    it if the guard passes. Pass the file path to the builder or chosen surface.
 5. For builder questions and replies, use **agent-comms**; message with the brief
    path and one-line ask because saving the file alone does not wake the builder.
-6. Route per prefs only — never the main checkout; TTY for cloud CLIs when required. Use the matching file under `docs/agents/`.
-7. Ping only on idle, blocker, or PR ready, but answer every status question from a live read, never from a worker's activity or last report: search PRs by repo and head branch (draft, open, CI, reviews), read the session or pane's latest output, and check the newest branch commit. Convert `Z` times to the user's timezone. Workers record the PR URL as soon as it exists and report PR opened, CI green or red, and marked ready as they happen. See **Live status protocol** in `delegate-coding`. Builder merges when CI is green.
+6. Route per prefs. Use the cloud variant for cloud keys and keep work off the main checkout. Before launch, register a GitHub `pr-opened` routine whose prompt ignores other head branches. Require an early draft PR and questions in PR comments.
+7. Switch to PR-scoped events on open and remove the repo listener. Wait once for background `codex exec --cloud --json -o <file> -` or use one background `herdr agent wait` for interactive TTY sessions. No polling or pane reads during waits. See [delegate-coding](skills/delegate-coding/SKILL.md) for status and cleanup. Builder merges when CI is green.
 
 ## Skills
 

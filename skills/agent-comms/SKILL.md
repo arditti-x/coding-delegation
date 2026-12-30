@@ -38,4 +38,7 @@ job out to several agents.
 
 ## Questions from the coding agent
 
-This is the session you launched, not the builder seat in sections 1–4. The source of truth for each peer is [docs/agents/_template.md](../../docs/agents/_template.md) and the matching [docs/agents/<name>.md](../../docs/agents/); answer in that same session and do not invent a command or a key.
+Ask the coding agent to leave questions as PR comments and reply there.
+For an interactive prompt, answer in the same session. In Herdr, read only
+after the blocking wait returns. Follow the matching [agent guide](../../docs/agents/)
+for the keys to send.

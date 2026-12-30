@@ -40,9 +40,9 @@ Not applicable: Herdr has no login. Check the inner agent's own status command f
 |---|---|
 | `herdr --skill` | Print the release-matched Herdr agent skill. |
 | `herdr pane run <pane_id> "<command>"` | Run and submit a command in a pane. |
-| `herdr pane wait-output <pane_id> --regex "<pattern>"` | Wait for matching pane output. |
+| `herdr pane wait-output --regex "<pattern>" <pane_id>` | Wait for matching pane output. |
 | `herdr agent prompt <target> "<text>" --wait` | Send a prompt to an agent and wait for a settled state. |
-| `herdr agent wait --until <status>` | Wait for an agent status. |
+| `herdr agent wait <target> --until idle --until done --until blocked --timeout <ms>` | Run once in the background after the brief. Read only after return. On `done`, check the PR. |
 | `herdr --remote <machine>` | Attach through SSH to a named remote session. |
 | `npx skills add herdrdev/herdr --skill herdr -g` | Install Herdr's reusable agent skill globally. |
 
@@ -57,17 +57,14 @@ Fleet note (not Herdr’s installer): Some Grok Bot fleets only start cloud CLIs
 ## Ongoing session and answering questions
 
 - **How it asks:** Herdr sets the agent to `blocked` when it recognizes an approval or question UI in the pane.
-- **How to answer:** Do not use `herdr agent prompt` while the agent is `blocked`. That returns `agent_blocked` and sends nothing. Read the pane with `herdr agent read`, then answer with `herdr agent send-keys` (`enter`, `up`, `esc`, or `ctrl+c`). Which key the dialog wants is the inner agent's UI, not a Herdr command.
-- **Blocks:** Yes. The agent stays `blocked` until that dialog is handled. `herdr agent wait --until blocked` waits for that state.
+- **How to answer:** Do not use `herdr agent prompt` while the agent is `blocked`. That returns `agent_blocked` and sends nothing. After the wait returns, read the pane with `herdr agent read`, then answer with `herdr agent send-keys` (`enter`, `up`, `esc`, or `ctrl+c`). Which key the dialog wants is the inner agent's UI, not a Herdr command.
+- **Blocks:** Yes. The agent stays `blocked` until that dialog is handled.
 
 ### Babysit and status
 
-Source of truth: the **Live status protocol** in `skills/delegate-coding/SKILL.md`. Before any status reply, read live state; never infer it from worker activity, elapsed time, or the last report.
+After launch and brief submission, start the blocking `herdr agent wait` above in the background. Use a task-length timeout in milliseconds or omit `--timeout` to wait indefinitely. Never run a second wait alongside `prompt --wait`.
 
-- Session output: read the pane with `herdr agent read` (or `herdr pane wait-output`). An agent status such as `working` is activity, not job status.
-- Also run a PR search by repository plus head branch (including the session's own `claude/*`, `fix/*`, `cursor/*` names; draft and open PRs, CI, reviews) and read the newest branch commit (SHA, subject, time).
-- Convert UTC or `Z` times to the user's timezone and label it. If a PR exists, say so with draft vs ready and CI; if not, report the branch head and latest output. Never say "still being built" from a heartbeat.
-- Checkpoints: record the PR URL as soon as it exists, and report PR opened, CI green or red, and marked ready when each happens.
+Only read after the wait returns. Handle `blocked` as above and wait again if work resumes. Check `idle` for input and `done` for the PR. Do not loop on timeout. Follow [delegate-coding](../../skills/delegate-coding/SKILL.md) for PR listeners and status replies.
 
 ## Observed behavior
 

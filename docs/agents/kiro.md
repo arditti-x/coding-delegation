@@ -42,6 +42,8 @@ Start: `cd my-project` then `kiro-cli`.
 
 ## Ongoing session and answering questions
 
+In Herdr, submit the brief and start one [blocking background wait](herdr.md#babysit-and-status). Only read the pane after it returns.
+
 - **How it asks:** A tool that needs permission shows a notification bar with Yes, Trust, and No. The busy timer also pauses for an answer to a question. The CLI page does not name a separate question command.
 - **How to answer:** Choose Yes, Trust, or No. Tab drills into the approval so you can give feedback instead of yes or no. How to answer a question that is not a tool approval: unknown, except a paused workflow step, where `s` in the workflow monitor sends a text reply.
 - **Blocks:** Yes. The busy timer pauses while the turn waits for an approval or an answer, then resumes after you respond.
