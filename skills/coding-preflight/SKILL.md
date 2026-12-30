@@ -27,7 +27,7 @@ surfaces.
 A prefs key that names a cloud surface must launch that cloud variant. The local CLI with the same binary is a different surface.
 
 - `claude_code_cloud` means `claude --cloud "<task>"` in a real TTY via Herdr (see `docs/agents/claude-code.md` and `docs/agents/herdr.md`). Running plain local `claude` is not `claude_code_cloud`.
-- `codex_cloud` means Codex cloud (for example `codex cloud exec` after a ChatGPT login; see `docs/agents/codex.md`). Running local `codex` is not `codex_cloud`.
+- `codex_cloud` means a background `codex exec --cloud --env <ENV_ID> --json -o <file> -` after ChatGPT login (see `docs/agents/codex.md`). Running local `codex` is not `codex_cloud`.
 - Any other cloud key launches the cloud form its `docs/agents/<agent>.md` file documents.
 
 Run a local CLI only if prefs list that local surface. Any fallback from cloud to local must be announced to the user, with the reason, before launch.
@@ -53,9 +53,9 @@ If `claude auth status` shows `loggedIn: false` on a headless box, use the **Hea
 
 ### Branch pushability
 
-- [ ] Intended branch name is free or intentionally reused (`fix/…` preferred for durable handoffs).
+- [ ] Intended branch name is free or already reserved for this task (`fix/…` preferred for durable handoffs).
 - [ ] Local commits (if any) are on a **worktree** or dedicated branch — never the main checkout.
-- [ ] Durable `fix/…` (or equivalent) is pushed **before** cloud teleport when local work must travel.
+- [ ] Push local work before cloud launch. Never force-push. After merge, use a fresh branch from latest main.
 - [ ] Protected-branch rules will not block the planned PR target.
 
 ### Surface-specific
@@ -63,7 +63,8 @@ If `claude auth status` shows `loggedIn: false` on a headless box, use the **Hea
 | Surface | Extra checks |
 |---------|----------------|
 | Cursor Cloud Agents | Repo is linked; agent can clone and open PR; brief path reachable or content inlined once. |
-| Claude / Codex / Cursor CLI / AGY / Kiro / Grok Build / other TTY cloud CLIs | Session is a real **TTY**; use cloud-first options as documented by that CLI; bare non-TTY cloud CLIs are disallowed. |
+| Codex Cloud | Published environment, target git checkout or `--skip-git-repo-check`, background shell with one blocking wait. No TTY required. |
+| Claude / Cursor CLI / AGY / Kiro / Grok Build / other TTY cloud CLIs | Session is a real **TTY**; use cloud-first options as documented by that CLI; bare non-TTY cloud CLIs are disallowed. |
 | Git worktree | Path is outside the main working tree; branch is checked out only in that worktree. |
 | Mac laptop (Claude Code remote control) | Mac awake; start with `tmux` + `claude --remote-control` (never plain `claude -p`); drive via terminal/tmux, not claude.ai/code screenshots; on OAuth expiry stop and alert for `claude auth login` on the Mac. |
 
@@ -75,12 +76,12 @@ Stop launch (do not start the session) if any of the following hold:
 2. Auth expired, usage exhausted, insufficient scopes, or SSO not completed (alert the user first; see Auth and usage gate).
 3. Cannot create or push the planned branch.
 4. Only path available is editing the main checkout in place.
-5. Only available cloud path is a non-TTY bare CLI while prefs require a TTY.
+5. Claude cloud lacks a Herdr TTY or another interactive CLI lacks its required TTY.
 6. Brief lacks merge policy or success criteria (complete via `build-handoff-brief` first).
 7. Prefs missing or `setup_complete` false (run `setup-coding-delegation` first).
 8. The prefs key is a cloud surface but the only thing available is the local CLI, and prefs do not list that local surface (announce it to the user with the reason; do not launch local quietly).
 
 ## After a clean preflight
 
-Proceed to launch per `delegate-coding`, using the brief from `build-handoff-brief`
+Set up the repository `pr-opened` listener before launch per `delegate-coding`, using the brief from `build-handoff-brief`
 and the surface chosen from coding-delegation prefs.

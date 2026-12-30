@@ -35,12 +35,14 @@ Codex cloud (no separate CLI install):
 - Open ChatGPT on the web, mobile, or desktop app and sign in with a ChatGPT account. API-key sign-in does not enable Codex cloud.
 - If you log in with email and password, the auth docs require MFA before Codex cloud. Social login and SSO have their own MFA rules on that page.
 - On the web or desktop app: **Work in > Cloud**, then select or create an environment (connect GitHub if prompted, review setup, **Publish**). On mobile, open Codex.
-- From the CLI, after the same ChatGPT login: `codex cloud` opens a picker; `codex cloud exec` submits a task; `codex cloud list` lists recent cloud chats. `codex apply` applies the latest cloud diff locally.
+- With codex-cli 0.175+, start `codex exec --cloud --env <ENV_ID> --json -o <file> -` in a background shell. Feed the brief on stdin. For a prompt argument, replace `-` with the prompt and redirect stdin from `/dev/null`.
+- Run from the target git checkout (`-C <DIR>` sets the working root) or pass `--skip-git-repo-check` outside a trusted repo. Omit local provider, profile, permission and worktree options.
+- Block once until the run finishes. Check the exit status and read the final message from `-o`. Stdout is JSONL events. Do not watch the stream.
 
 ## Auth status check
 
 - Command: `codex login status`. Logged in: exit 0 and `Logged in using ChatGPT` (or API key). Logged out: exit 1 and `Not logged in`. Both verified live on 2026-10-09 (Linux; logged-out case with an empty `HOME`).
-- Usage limits: app-server JSON-RPC `account/rateLimits/read` (`usedPercent`, `resetsAt`, `ordinaryUsageAllowed`, `rateLimitReachedType`). Run `codex app-server --listen unix://PATH` with stdin from `/dev/null`. Never call `account/rateLimitResetCredit/consume`. `codex exec` and `codex debug models` also need stdin from `/dev/null`; without it, exec prints `Reading additional input from stdin...` and hangs. Set the model with `codex exec -m <model>`. The model that actually ran is the session-log `turn_context` `model`, not the exec jsonl. A limit error is exit 1 plus `turn.failed`. A bad model is that same shape with a model-not-found or not-supported message. List models with `codex debug models` and keep `visibility` `list`. When a session reports a limit, also record it in the local usage-limits file (see `coding-preflight`).
+- Usage limits: app-server JSON-RPC `account/rateLimits/read` (`usedPercent`, `resetsAt`, `ordinaryUsageAllowed`, `rateLimitReachedType`). Run `codex app-server --listen unix://PATH` with stdin from `/dev/null`. Never call `account/rateLimitResetCredit/consume`. Use `/dev/null` for `codex debug models` and argument-based prompts. Set the local model with `codex exec -m <model>`. The model that actually ran is the session-log `turn_context` `model`, not the exec jsonl. A limit error is exit 1 plus `turn.failed`. A bad model is that same shape with a model-not-found or not-supported message. List models with `codex debug models` and keep `visibility` `list`. When a session reports a limit, also record it in the local usage-limits file (see `coding-preflight`).
 
 ## Commands and skills
 

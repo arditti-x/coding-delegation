@@ -97,9 +97,10 @@ scheduling, refresh jobs nobody asked for).
 ## Notes for executor
 - Route per coding-delegation prefs. Tool order comes from the user. The model comes from the opt-in tier catalog (frontier off unless allowed).
 - Never edit the main checkout; use a worktree or cloud session branch.
-- Push a fresh branch from the latest main and open a draft PR early. Leave questions as PR comments.
-- Require a TTY for cloud CLIs when prefs say so.
-- Monitor pings only on idle / blocker / PR — no ack-only chatter.
+- Push the planned branch from latest main and open a draft PR early. Leave questions as PR comments.
+- Never force-push. Start post-merge follow-ups on a fresh branch from latest main.
+- Use a TTY for interactive cloud CLIs when required. Claude cloud always requires a Herdr TTY.
+- Notify per the brief on idle, blocker or PR ready. No idle pings for Codex Cloud.
 ```
 
 ## What NOT to put in the brief

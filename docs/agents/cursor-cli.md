@@ -39,6 +39,8 @@ Verify: `agent --version`. The install docs say to put `~/.local/bin` on `PATH` 
 
 ## Ongoing session and answering questions
 
+In Herdr, submit the brief and start one [blocking background wait](herdr.md#babysit-and-status). Only read the pane after it returns.
+
 - **How it asks:** Before a terminal command, the CLI asks you to approve or reject it. Plan mode asks clarifying questions; the page does not say how those are shown.
 - **How to answer:** `y` approves that terminal command. `n` rejects it. How to answer a Plan-mode clarifying question: unknown.
 - **Blocks:** That terminal command does not run until you approve or reject it. Whether a Plan-mode question blocks the turn: unknown.

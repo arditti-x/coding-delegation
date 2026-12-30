@@ -93,10 +93,10 @@ Tests and CI pass `--fixtures tests/fixtures` and must not run a real CLI.
    match the job (for example, interactive vs long PR vs offline).
 4. If `order` is empty, ask the user which licensed peer to use for this task;
    do not silently pick a default winner.
-5. Honor `defaults`: never code on the main checkout; require a TTY for cloud
+5. Honor `defaults`: never code on the main checkout; require a TTY for interactive cloud
    CLIs when `require_tty_for_cloud_clis` is true; run **coding-preflight** when
    `preflight_before_launch` is true.
-6. A cloud key launches the cloud variant. `claude_code_cloud` is `claude --cloud "<task>"` in a real TTY via Herdr; `codex_cloud` is Codex cloud; other cloud keys use the cloud form in their `docs/agents/<agent>.md`. Running the local CLI of the same tool is a different surface and is allowed only if prefs list it.
+6. A cloud key launches the cloud variant. `claude_code_cloud` is `claude --cloud "<task>"` in a real TTY via Herdr; `codex_cloud` uses non-interactive `codex exec --cloud`; other cloud keys use the cloud form in their `docs/agents/<agent>.md`. Running the local CLI of the same tool is a different surface and is allowed only if prefs list it.
 7. Before using a surface, check its auth and usage (`coding-preflight`, `scripts/auth-check.sh`). See **Login and usage limits** below.
 
 ## Login and usage limits
@@ -128,38 +128,33 @@ Tests and CI pass `--fixtures tests/fixtures` and must not run a real CLI.
 ## Token rules
 
 - No ack-only pings. Do not message “got it” or “working” without new status.
-- Do not burn orchestrator tokens on long builds; launch once, then monitor sparingly.
-- Monitor pings only on idle timeout, blocker, or PR ready.
-- "Sparingly" limits unprompted pings, not checks. Every status reply still needs a live read first (see **Live status protocol**). Never skip the PR and session check to save tokens.
+- Notify per the brief on idle, blocker or PR ready. Never poll agents or GitHub.
+
+## PR tracking
+
+1. Before launch, create a repository GitHub routine for `pr-opened` where supported. The trigger has no branch filter. In its prompt, ignore events unless the head repo and branch exactly match the planned source. Keep listening after unrelated events.
+2. On a match, record the PR URL immediately. Activate the PR-scoped listener for reviews, comments (including questions), CI and readiness. Have it delete itself on `pr-merged` or `pr-closed`. Remove the repository listener once the PR listener is active.
+3. Allow at most one delayed check for a failure before a PR exists. Cancel it on PR open. If launch fails permanently, remove the unused listener. Never schedule recurring checks.
+
+## Blocking waits
+
+- **Codex Cloud** — Start `codex exec --cloud --env <ENV_ID> --json -o <file> -` with the brief on stdin as a background shell run. Block once on that run until it exits. Check the exit status and read the final message once. No idle pings or JSONL watching.
+- **Herdr TTY** (Claude cloud, AGY, Kiro, Cursor CLI) — After launch and brief submission, run one blocking background command, `herdr agent wait <target> --until idle --until done --until blocked --timeout <ms>`. Only read the pane after it returns. On `blocked`, use `herdr agent read`, answer the clarification card or authorized trust prompt with `herdr agent send-keys`, then wait again if work resumes. On `idle`, check for needed input. On `done`, check the PR. Treat a timeout as unresolved and avoid retry loops.
 
 ## Live status protocol
 
-Before any status reply about coding work (including "status?", "is it stuck?", "where's the PR?", or an orchestrator progress summary), read live state first. Never infer status from a worker's tool activity, elapsed time, or its last report.
+On a status request or checkpoint, check PRs by repo and head branch (including drafts), CI, reviews and the newest branch commit (SHA, subject, time). Include session output only after the wait returns. Until then, report GitHub state and say the wait is pending. Never infer progress from activity or elapsed time.
 
-Read all three, then reply with what they show:
-
-1. **PR search** by repository plus head branch, including the session's own branch names (for example `claude/*`, `fix/*`, `cursor/*`). Cover draft and open PRs, CI checks, and reviews.
-2. **The cloud session or TTY pane's latest output** (Claude session, Herdr pane, Cursor Cloud Agent, or the equivalent for the surface in use).
-3. **The newest commit on the branch** (SHA, subject, time).
-
-Convert any UTC or `Z` timestamps to the user's timezone and label that zone. Do not paste raw `Z` times.
-
-If a PR already exists, say so, including draft vs ready and CI. If there is no PR, report the branch head and the latest session output. Do not say "still being built" from a worker heartbeat.
-
-### Checkpoints (workers and babysitters)
-
-As soon as a PR URL exists, record it immediately in the task note or report line, not only at the end of the job. Report state changes when they happen: PR opened (draft or ready), CI green or red, marked ready for review.
-
-This exists because an orchestrator once reported that a PR was not up and was still being built, after looking only at a background worker's activity. The cloud session had already opened the PR, CI was green, and the PR had been marked ready. A live PR search would have shown that.
+Report PR opened (draft or ready), CI green or red and marked ready as they happen. Include the PR URL and CI state when available. Convert UTC times to the user's timezone and label it.
 
 ## Launch sequence
 
 1. Ensure setup is complete (see Setup gate).
 2. Run **coding-preflight** when defaults require it — abort if remotes, auth, usage, or pushability fail, and alert the user on auth or usage failures.
 3. Write the brief with **build-handoff-brief** (file on disk, not chat paste).
-4. Push a durable `fix/…` (or equivalent) branch before any cloud teleport when local work exists.
+4. Set the head branch in the brief and set up **PR tracking**. Push local work before cloud launch. Require an early draft PR and questions in PR comments. Never force-push or reuse a merged branch. Start follow-ups on a fresh branch from latest main.
 5. Launch the surface selected from user prefs, in its cloud form when the key is a cloud surface. The model comes from the opt-in tier catalog, not from a built-in vendor rank.
-6. Monitor only for idle, blocker, or PR; notify per the brief’s merge policy. Before any status reply or progress summary, run the **Live status protocol** (live PR search, session or pane output, newest branch commit).
+6. Use **Blocking waits** alongside PR events. Follow the **Live status protocol** for replies.
 7. Builder merges when CI is green; domain bot stays on product/MCP.
 
 The source of truth for each peer is [docs/agents/_template.md](../../docs/agents/_template.md) and the matching [docs/agents/<name>.md](../../docs/agents/); do not duplicate or invent those instructions here.
@@ -176,7 +171,7 @@ tmux new-session -d -s <name> -x 200 -y 50 "claude --remote-control <name>"
 
 - Folder-trust prompt: answer with `tmux send-keys -t <name> Down` then `tmux send-keys -t <name> Enter`, only for folders we created or own.
 - Send prompts: `tmux send-keys -t <name> -l '<prompt>'`, then a separate `tmux send-keys -t <name> Enter`.
-- Read output: `tmux capture-pane -p -J -t <name> -S -N` (N = lines of scrollback), filtering blank lines (for example `| grep -v '^\s*$'`).
+- For a Mac session, read on demand with `tmux capture-pane -p -J -t <name> -S -N` (N = lines of scrollback), filtering blank lines (for example `| grep -v '^\s*$'`).
 - Frugal usage: drive the session through the terminal on the Mac (tmux over the machine shell), never through claude.ai/code in the agent's browser. Screenshots cost far more usage. Do not use `claude remote-control --session-id` / `--continue` or teleport from the agent box; those move the session off the Mac.
 - Never use plain `claude -p` on the Mac; always remote control.
 - If the Mac reports "OAuth access token has expired", alert the user to run `claude auth login` on the Mac (same stop-and-alert rule as **Login and usage limits**; no silent fallback).

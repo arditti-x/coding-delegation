@@ -84,6 +84,7 @@ app.
 |---|---|
 | `/skills` | Browse and apply local skills. |
 | `$skill-name` | Explicitly invoke a named skill. |
+| `codex exec --cloud --env <ENV_ID> --json -o <file> -` | Pass the brief on stdin, run in the background and block once for the result. |
 | `codex exec` | Run a non-interactive prompt for scripts, CI, or automation. |
 | `/init` | Scaffold an `AGENTS.md` starter file. |
 | `/review` | Review code changes. |
@@ -201,9 +202,9 @@ agent skill teaches an agent to control Herdr from inside a Herdr-managed pane.
 |---|---|
 | `herdr --skill` | Print the release-matched Herdr agent skill. |
 | `herdr pane run <pane_id> "<command>"` | Run and submit a command in a pane. |
-| `herdr pane wait-output <pane_id> --regex "<pattern>"` | Wait for matching pane output. |
+| `herdr pane wait-output --regex "<pattern>" <pane_id>` | Wait for matching pane output. |
 | `herdr agent prompt <target> "<text>" --wait` | Send a prompt to an agent and wait for a settled state. |
-| `herdr agent wait --until <status>` | Wait for an agent status. |
+| `herdr agent wait <target> --until idle --until done --until blocked --timeout <ms>` | Run once in the background after the brief. Read only after return. On `done`, check the PR. |
 | `herdr --remote <machine>` | Attach through SSH to a named remote session. |
 | `npx skills add herdrdev/herdr --skill herdr -g` | Install Herdr's reusable agent skill globally. |
 
@@ -218,8 +219,8 @@ agent skill teaches an agent to control Herdr from inside a Herdr-managed pane.
 ### Questions
 
 - **How it asks:** Herdr sets the agent to `blocked` when it recognizes an approval or question UI in the pane.
-- **How to answer:** Do not use `herdr agent prompt` while the agent is `blocked`. That returns `agent_blocked` and sends nothing. Read the pane with `herdr agent read`, then answer with `herdr agent send-keys` (`enter`, `up`, `esc`, or `ctrl+c`). Which key the dialog wants is the inner agent's UI, not a Herdr command.
-- **Blocks:** Yes. The agent stays `blocked` until that dialog is handled. `herdr agent wait --until blocked` waits for that state.
+- **How to answer:** Do not use `herdr agent prompt` while the agent is `blocked`. That returns `agent_blocked` and sends nothing. After the wait returns, read the pane with `herdr agent read`, then answer with `herdr agent send-keys` (`enter`, `up`, `esc`, or `ctrl+c`). Which key the dialog wants is the inner agent's UI, not a Herdr command.
+- **Blocks:** Yes. The agent stays `blocked` until that dialog is handled.
 - **Docs:** [Agent automation](https://herdr.dev/docs/agent-automation/)
 - **Checked:** 2026-10-03
 

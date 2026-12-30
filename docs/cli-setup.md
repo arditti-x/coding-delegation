@@ -56,7 +56,7 @@ Also documented: `brew install --cask claude-code`, `winget install Anthropic.Cl
 - Run `claude`. On first launch it opens a browser. Account types in the quickstart: Claude Pro, Max, Team, or Enterprise; Claude Console (API credits); Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry; or a self-hosted Claude apps gateway.
 - If `ANTHROPIC_API_KEY` is set, the quickstart says Claude Code skips the browser login and asks you to approve the key.
 - Re-authenticate inside a session with `/login`. CLI form from the CLI reference: `claude auth login` (optional `--claudeai`, `--email`, `--sso`, `--console`). Status: `claude auth status`. Headless box: see the Headless box login steps in docs/agents/claude-code.md. Logout: `claude auth logout` or `/logout`.
-- Cloud sessions need the same claude.ai account (`claude auth login`). They are not available when Claude Code is configured only for a third-party provider such as Bedrock. Start a new cloud session with `claude --cloud "task"`. The cloud VM clones the current directory’s GitHub remote at the current branch, so push local commits first. Pull a cloud session back with `claude --teleport`.
+- Cloud sessions need the same claude.ai account (`claude auth login`). They are not available when Claude Code is configured only for a third-party provider such as Bedrock. Run `claude --cloud "task"` only in a real Herdr TTY. Never launch it bare in a non-TTY shell. The cloud VM clones the current directory’s GitHub remote at the current branch, so push local commits first. Never use `--teleport`.
 - GitHub for cloud sessions: authorize the Claude GitHub App during web onboarding, or run `/web-setup` in the terminal to send the local `gh` CLI token to the Claude account (Teams/Enterprise may hide `/web-setup` until an Owner enables Quick web setup).
 
 **Checked:** 2026-10-03
@@ -97,7 +97,9 @@ powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1
 - Open ChatGPT on the web, mobile, or desktop app and sign in with a ChatGPT account. API-key sign-in does not enable Codex cloud.
 - If you log in with email and password, the auth docs require MFA before Codex cloud. Social login and SSO have their own MFA rules on that page.
 - On the web or desktop app: **Work in > Cloud**, then select or create an environment (connect GitHub if prompted, review setup, **Publish**). On mobile, open Codex.
-- From the CLI, after the same ChatGPT login: `codex cloud` opens a picker; `codex cloud exec` submits a task; `codex cloud list` lists recent cloud chats. `codex apply` applies the latest cloud diff locally.
+- With codex-cli 0.175+, start `codex exec --cloud --env <ENV_ID> --json -o <file> -` in a background shell. Feed the brief on stdin. For a prompt argument, replace `-` with the prompt and redirect stdin from `/dev/null`.
+- Run from the target git checkout (`-C <DIR>` sets the working root) or pass `--skip-git-repo-check` outside a trusted repo. Omit local provider, profile, permission and worktree options.
+- Block once until the run finishes. Check the exit status and read the final message from `-o`. Stdout is JSONL events. Do not watch the stream.
 
 **Checked:** 2026-10-03
 
@@ -286,6 +288,8 @@ Also documented: `brew install herdr`, `mise use -g herdr`, a Nix flake, and Git
 - Quick start: open `herdr`, then run the agent binary in a pane (`claude`, `codex`, or another supported agent). Herdr detects it.
 - Automation: `herdr agent start` needs an existing shell pane at a prompt. It does not create the pane. Example from the agent-automation docs: `herdr agent start reviewer --kind codex --pane "$review_pane" -- -m gpt-5.4`. Arguments after `--` go to that agent’s executable. Documented `--kind` values include `claude`, `codex`, `cursor`, `agy`, `kiro`, and `grok`.
 - Supported-agent table (screen detection / integrations) uses integration ids such as `claude`, `codex`, `cursor`, `grok`, `antigravity-cli`. Kiro CLI is listed as recognized without a Herdr integration install. Other agents still run as plain terminals.
+
+After briefing a TTY agent, run `herdr agent wait <target> --until idle --until done --until blocked --timeout <ms>` once in the background. Only read after return. See [Herdr](agents/herdr.md#babysit-and-status).
 
 **Fleet note (not Herdr’s installer):** Some Grok Bot fleets only start cloud CLIs inside Herdr panes, on a git worktree, and require the agent’s own login to already be done in that environment. That is local policy. Follow the vendor section above for install and login, then Herdr’s own docs for pane and `agent start` syntax. Do not copy org repo names or tokens into this file.
 
