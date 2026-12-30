@@ -97,7 +97,7 @@ scheduling, refresh jobs nobody asked for).
 ## Notes for executor
 - Route per coding-delegation prefs. Tool order comes from the user. The model comes from the opt-in tier catalog (frontier off unless allowed).
 - Never edit the main checkout; use a worktree or cloud session branch.
-- Push durable fix/… before cloud teleport if local work exists.
+- Push a fresh branch from the latest main and open a draft PR early. Leave questions as PR comments.
 - Require a TTY for cloud CLIs when prefs say so.
 - Monitor pings only on idle / blocker / PR — no ack-only chatter.
 ```
